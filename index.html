@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glow-Up - Beauty Inventory API</title>
+    <meta name="description" content="Glow-Up is a pink-and-white themed landing page for a beauty inventory API built with FastAPI, SQLite, and JWT." />
+    <style>
+      :root {
+        --pink-800: #a10d56;
+        --pink-700: #c51166;
+        --pink-600: #e11d7a;
+        --pink-500: #ff3b9d;
+        --pink-300: #ff9ad0;
+        --pink-200: #ffd1e7;
+        --pink-100: #ffe6f1;
+        --white: #ffffff;
+        --ink: #1b0b14;
+        --muted: #5f2a44;
+        --border: #ffd1e7;
+        --shadow: 0 10px 0 #ff9ad0, 0 18px 0 #ffd1e7;
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+      * { min-width: 0; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        color: var(--ink);
+        background: var(--white);
+        line-height: 1.55;
+        overflow-x: hidden;
+      }
+
+      /* exactly 2 stacked sections */
+      .section { padding: 66px 24px; }
+      .container { max-width: 1200px; margin: 0 auto; padding: 0; }
+
+      /* prevent overflow from long words/strings */
+      p, li, h1, h2, h3, a, span, strong {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+
+      /* HERO (solid pink, no glass) */
+      .hero {
+        background: linear-gradient(135deg, var(--pink-600), var(--pink-500));
+        color: var(--white);
+      }
+      .hero-inner {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 28px;
+        align-items: center;
+        justify-items: stretch;
+        text-align: left;
+      }
+      @media (max-width: 900px) {
+        .hero-inner { grid-template-columns: 1fr; }
+      }
+      .hero-inner > div {
+        width: 100%;
+        max-width: 680px;
+      }
+
+      .brandline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        justify-content: flex-start;
+      }
+      .logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: var(--white);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 10px 0 #ff9ad0, 0 18px 0 #ffd1e7;
+      }
+      .name { font-weight: 950; letter-spacing: 0.2px; line-height: 1.05; }
+      .tag { font-weight: 750; font-size: 13px; margin-top: 2px; color: var(--pink-100); }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 48px;
+        line-height: 1.05;
+        letter-spacing: -0.7px;
+      }
+      @media (max-width: 520px) { h1 { font-size: 38px; } }
+
+      .lead {
+        margin: 0 0 18px;
+        font-size: 16px;
+        max-width: 66ch;
+        color: #ffffff;
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .cta-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        justify-content: flex-start;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-weight: 900;
+        border: 2px solid var(--white);
+        background: var(--white);
+        color: var(--pink-800);
+        min-width: 170px;
+      }
+      .btn.secondary {
+        background: transparent;
+        color: var(--white);
+      }
+      .btn svg { width: 18px; height: 18px; }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 22px;
+      }
+      @media (max-width: 900px) { .features { grid-template-columns: 1fr; } }
+      .feature {
+        background: var(--white);
+        color: var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--pink-100);
+        padding: 14px;
+      }
+      .feature h3 { margin: 0 0 6px; font-size: 14px; }
+      .feature p { margin: 0; color: var(--muted); font-weight: 700; font-size: 13px; }
+      .icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: var(--pink-100);
+        display: grid;
+        place-items: center;
+        margin-bottom: 10px;
+      }
+      .icon svg { width: 18px; height: 18px; color: var(--pink-800); }
+
+      .hero-card {
+        background: var(--white);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        padding: 18px;
+        color: var(--ink);
+        width: 100%;
+        max-width: 560px;
+        text-align: center;
+      }
+      .hero-card h2 { margin: 0 0 10px; font-size: 16px; letter-spacing: -0.2px; }
+      .hero-card p { margin: 0 0 12px; color: var(--muted); font-weight: 700; font-size: 13px; }
+      .illus {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        max-width: 100%;
+      }
+
+      /* API section (pink + white, readable) */
+      .api {
+        background: #fff7fb;
+        border-top: 8px solid var(--pink-500);
+      }
+      .api h2 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.4px; }
+      .api p { margin: 0 0 18px; color: var(--muted); font-weight: 700; }
+
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 14px;
+      }
+      @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        padding: 18px;
+        text-align: left;
+      }
+      .card h3 { margin: 0 0 10px; font-size: 16px; letter-spacing: -0.2px; }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: var(--pink-100);
+        color: var(--pink-800);
+        font-weight: 950;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+      .pill svg { width: 16px; height: 16px; }
+
+      ul { margin: 0; padding-left: 18px; color: var(--muted); font-weight: 750; }
+      li { margin: 6px 0; }
+
+      code, pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        border-radius: 14px;
+        border: 1px solid var(--pink-200);
+        background: var(--pink-100);
+        color: var(--pink-800);
+      }
+      code { padding: 2px 8px; font-size: 12.5px; }
+      pre { padding: 14px; overflow: auto; margin: 12px 0 0; font-size: 12.5px; }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .footerline {
+        margin-top: 26px;
+        background: linear-gradient(135deg, var(--pink-700), var(--pink-500));
+        color: var(--white);
+        border-radius: var(--radius);
+        padding: 18px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 950;
+        text-align: center;
+      }
+      .footerline span { font-weight: 900; }
+    </style>
+  </head>
+  <body>
+    <!-- SECTION 1: HERO (Glow-Up business) -->
+    <section class="section hero" aria-label="Glow-Up hero">
+      <div class="container hero-inner">
+        <div>
+          <div class="brandline">
+            <div class="logo" aria-hidden="true">
+              <!-- Spark icon -->
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2l1.6 6.1L20 10l-6.4 1.9L12 18l-1.6-6.1L4 10l6.4-1.9L12 2z" fill="#c51166"/>
+                <path d="M18.5 14.5l.8 2.9 2.7.8-2.7.8-.8 2.9-.8-2.9-2.7-.8 2.7-.8.8-2.9z" fill="#ff3b9d"/>
+              </svg>
+            </div>
+            <div>
+              <div class="name">Glow-Up</div>
+              <div class="tag">Product catalogue • orders • secure access</div>
+            </div>
+          </div>
+
+          <h1>Where beauty meets order.</h1>
+          <p class="lead">
+            <strong>Glow-Up</strong> helps beauty businesses manage a clean <strong>product catalogue</strong> and create <strong>orders</strong>
+            with confidence — keep <strong>pricing</strong> consistent, protect updates with <strong>JWT authentication</strong>, and place orders per customer.
+          </p>
+
+          <div class="cta-row" role="group" aria-label="Primary actions">
+            <a class="btn" href="/docs" aria-label="Open Swagger docs">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" stroke="#a10d56" stroke-width="2"/>
+                <path d="M15 3v5h5" stroke="#a10d56" stroke-width="2"/>
+              </svg>
+              Swagger <span style="font-weight:950;">/docs</span>
+            </a>
+            <a class="btn secondary" href="/redoc" aria-label="Open ReDoc docs">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 4h12v16H6z" stroke="#ffffff" stroke-width="2"/>
+                <path d="M9 8h6M9 12h6M9 16h6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              ReDoc <span style="font-weight:950;">/redoc</span>
+            </a>
+            <a class="btn secondary" href="#" id="gh" aria-label="Open GitHub repository link">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-3 .7-3.7-1.2-3.7-1.2-.5-1.2-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 .1 1.7-.7 2.1-1.1.1-.7.4-1.1.7-1.4-2.4-.3-5-1.2-5-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 1.1a10.2 10.2 0 0 1 5.4 0c2.1-1.4 3-1.1 3-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5 5.5.4.3.8 1 .8 2.1v3.1c0 .3.2.6.7.5A10 10 0 0 0 12 2z" fill="#ffffff"/>
+              </svg>
+              GitHub <span style="font-weight:950;">Repo</span>
+            </a>
+          </div>
+
+          <div class="features" aria-label="Highlights">
+            <div class="feature">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v7a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5z" stroke="currentColor" stroke-width="2"/>
+                  <path d="M9 10V7a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <h3>Secure updates</h3>
+              <p>JWT Bearer auth protects brand/product changes.</p>
+            </div>
+            <div class="feature">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 7h16M7 4v6M17 4v6M6 10h12v10H6z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>Minimal + layered</h3>
+              <p>Routes → CRUD → Models (clean, readable structure).</p>
+            </div>
+            <div class="feature">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 18V6m0 12h16M8 14l3-4 3 3 4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>Reliable data</h3>
+              <p>SQLite + SQLAlchemy makes the project fast and stable.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card" aria-label="Glow-Up user flow">
+          <h2>User flow (Register → Product → Order)</h2>
+          <p>Create an account, add products, then place orders using <code>product_id</code> (protected routes).</p>
+
+          <!-- Inline SVG “image” (no external files needed) -->
+          <svg class="illus" viewBox="0 0 720 440" role="img" aria-label="Illustration of user flow: register, product, order">
+            <defs>
+              <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffe6f1"/>
+                <stop offset="1" stop-color="#ffd1e7"/>
+              </linearGradient>
+              <linearGradient id="accent" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ff3b9d"/>
+                <stop offset="1" stop-color="#e11d7a"/>
+              </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="720" height="440" fill="url(#bg)"/>
+            <rect x="40" y="46" width="640" height="348" rx="22" fill="#ffffff" stroke="#ffd1e7" stroke-width="3"/>
+
+            <text x="70" y="96" font-family="ui-sans-serif, system-ui" font-size="22" font-weight="950" fill="#a10d56">User flow</text>
+            <text x="70" y="122" font-family="ui-sans-serif, system-ui" font-size="14" font-weight="850" fill="#5f2a44">
+              Follow these steps to manage your Glow-Up catalog.
+            </text>
+
+            <!-- Step 1: Register -->
+            <rect x="70" y="150" width="580" height="56" rx="18" fill="#ffe6f1" stroke="#ffd1e7" stroke-width="2"/>
+            <circle cx="100" cy="178" r="12" fill="url(#accent)"/>
+            <text x="97" y="183" font-family="ui-sans-serif, system-ui" font-size="12" font-weight="950" text-anchor="middle" fill="#ffffff">1</text>
+            <text x="130" y="176" font-family="ui-sans-serif, system-ui" font-size="16" font-weight="950" fill="#a10d56">Register</text>
+            <text x="130" y="196" font-family="ui-sans-serif, system-ui" font-size="13" font-weight="850" fill="#5f2a44">POST /auth/register • email + password</text>
+
+            <!-- Step 2: Create product -->
+            <rect x="70" y="218" width="580" height="56" rx="18" fill="#ffe6f1" stroke="#ffd1e7" stroke-width="2"/>
+            <circle cx="100" cy="246" r="12" fill="url(#accent)"/>
+            <text x="97" y="251" font-family="ui-sans-serif, system-ui" font-size="12" font-weight="950" text-anchor="middle" fill="#ffffff">2</text>
+            <text x="130" y="244" font-family="ui-sans-serif, system-ui" font-size="16" font-weight="950" fill="#a10d56">Create Product</text>
+            <text x="130" y="264" font-family="ui-sans-serif, system-ui" font-size="13" font-weight="850" fill="#5f2a44">POST /products • admin-only (Bearer token)</text>
+
+            <!-- Step 3: Create order -->
+            <rect x="70" y="286" width="580" height="56" rx="18" fill="#fff7fb" stroke="#ffd1e7" stroke-width="2"/>
+            <circle cx="100" cy="314" r="12" fill="url(#accent)"/>
+            <text x="97" y="319" font-family="ui-sans-serif, system-ui" font-size="12" font-weight="950" text-anchor="middle" fill="#ffffff">3</text>
+            <text x="130" y="312" font-family="ui-sans-serif, system-ui" font-size="16" font-weight="950" fill="#a10d56">Create Order</text>
+            <text x="130" y="332" font-family="ui-sans-serif, system-ui" font-size="13" font-weight="850" fill="#5f2a44">
+              POST /orders with product_id • protected (Bearer token)
+            </text>
+
+            <rect x="170" y="400" width="380" height="30" rx="12" fill="#ffffff" stroke="#ffd1e7" stroke-width="2"/>
+            <text x="190" y="421" font-family="ui-sans-serif, system-ui" font-size="13" font-weight="900" fill="#a10d56">
+              Register → Product → Order
+            </text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: API INFO (readable) -->
+    <section class="section api" aria-label="API information">
+      <div class="container">
+        <h2>API information (easy to understand)</h2>
+        <p>
+          Glow-Up is a backend API for a product catalogue + orders system. It supports customer registration/login, JWT-protected routes,
+          and CRUD for <strong>products</strong> plus customer-owned <strong>orders</strong>.
+        </p>
+
+        <div class="cards" aria-label="API details">
+          <div class="card">
+            <div class="pill">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 11a4 4 0 1 1 8 0v3H8v-3z" stroke="currentColor" stroke-width="2"/>
+                <path d="M6 14h12v6H6z" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Authentication
+            </div>
+            <h3>Auth (register → login → Bearer token)</h3>
+            <ul>
+              <li><code>POST /auth/register</code> — Create a customer account using <strong>email</strong> and <strong>password</strong>.</li>
+              <li><code>POST /auth/login</code> — Log in with the same email/password to receive a JWT <code>access_token</code>.</li>
+              <li><code>GET /customers/me</code> — Your JWT maps to exactly one row; returns that profile plus <strong>your</strong> orders (not password hash).</li>
+              <li><strong>For protected endpoints</strong>, send this header: <code>Authorization: Bearer &lt;access_token&gt;</code></li>
+            </ul>
+            <pre><code># 1) Register
+POST /auth/register
+{"email":"owner@glowup.com","password":"securepassword123"}
+
+# Example response (CustomerPublic)
+{"id":1,"email":"owner@glowup.com"}
+
+# 2) Login
+POST /auth/login
+{"email":"owner@glowup.com","password":"securepassword123"}
+
+# Example response (Token)
+{"access_token":"&lt;JWT&gt;","token_type":"bearer"}
+
+# 3) Use the token
+GET /customers/me
+Authorization: Bearer &lt;JWT&gt;</code></pre>
+          </div>
+
+          <div class="card">
+            <div class="pill">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Endpoints
+            </div>
+            <h3>Key Endpoints</h3>
+            <ul>
+              <li><strong>Products</strong></li>
+              <li><code>GET /products</code> – List all products in inventory</li>
+              <li><code>POST /products</code> – Add a new product to the catalogue (admin-only)</li>
+              <li><code>GET /products/{product_id}</code> – Get details of a specific product</li>
+              <li><code>PUT /products/{product_id}</code> – Update an existing product (admin-only)</li>
+              <li><code>DELETE /products/{product_id}</code> – Remove a product (admin-only)</li>
+              <li style="margin-top:10px;"><strong>Orders</strong></li>
+              <li><code>GET /orders</code> – List your orders (protected)</li>
+              <li><code>POST /orders</code> – Create a new order for a product (protected)</li>
+              <li><code>GET /orders/{order_id}</code> – Get details of a specific order (protected)</li>
+              <li style="margin-top:10px;"><strong>Customers</strong></li>
+              <li><code>GET /customers</code> – List every customer (admin-only)</li>
+              <li><code>GET /customers/me</code> – View your account + your orders from JWT (<code>sub</code> = email)</li>
+              <li><code>PUT /customers/me</code> – Update only <strong>your</strong> email/password</li>
+              <li><code>PUT /customers/{customer_id}</code> – Admin updates any account</li>
+              <li><code>DELETE /customers/{customer_id}</code> – Delete a customer (admin-only)</li>
+            </ul>
+            <pre><code># Create a brand (protected)
+# Create a product (protected)
+POST /products
+Authorization: Bearer &lt;JWT&gt;
+{"name":"Silk Foundation","description":"Lightweight full-coverage foundation","price_cents":5500}
+
+# Example response
+{"id":1,"name":"Silk Foundation","description":"Lightweight full-coverage foundation","price_cents":5500,"created_by_admin_id":1}
+
+# Create an order (protected)
+POST /orders
+Authorization: Bearer &lt;JWT&gt;
+{"product_id":1,"quantity":2}
+
+# Example response (GET list/detail and POST wrap order in message + order)
+{"id":1,"customer_id":1,"quantity":2,"total_price_cents":11000,"created_at":"&lt;timestamp&gt;","product":{"id":1,"name":"Silk Foundation","price_cents":5500}}</code></pre>
+          </div>
+
+          <div class="card">
+            <div class="pill">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 19V5h16v14H4z" stroke="currentColor" stroke-width="2"/>
+                <path d="M7 9h10M7 12h10M7 15h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Interactive docs
+            </div>
+            <h3>Try it in your browser</h3>
+            <ul>
+              <li><code>/docs</code> — Swagger UI (Authorize with Bearer token)</li>
+              <li><code>/redoc</code> — clean documentation</li>
+            </ul>
+            <pre><code>Open:
+/docs
+/redoc</code></pre>
+          </div>
+
+          <div class="card">
+            <div class="pill">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 18h16M6 18V6h12v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M9 10h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Run locally
+            </div>
+            <h3>How to start the API</h3>
+            <ul>
+              <li>Install: <code>python -m pip install -r requirements.txt</code></li>
+              <li>Run: <code>python -m uvicorn api.main:api --reload</code></li>
+              <li>SQLite file is created from <code>DATABASE_URL</code></li>
+            </ul>
+            <pre><code>python -m pip install -r requirements.txt
+python -m uvicorn api.main:api --reload</code></pre>
+          </div>
+        </div>
+
+        <div class="footerline" aria-label="Useful details">
+          <div><strong>Glow-Up</strong> Beauty Inventory API</div>
+          <div><span>Winifred Ogbeiwi</span> · <span>70126</span></div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
